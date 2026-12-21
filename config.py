@@ -1,0 +1,5 @@
+class Config:
+    SQLALCHEMY_DATABASE_URI = "sqlite:///database.db"
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    MAX_CONTENT_LENGTH = 1024
+    HISTORY_LIMIT = 100

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Password Strength Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/zxcvbn.bundle.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body>
+  <main
+    class="page-shell"
+    id="checker-shell"
+    data-policy-minimum-length="{{ policy.minimum_length }}"
+    data-policy-target-length="{{ policy.target_length }}"
+    data-policy-maximum-length="{{ policy.maximum_length }}"
+    data-policy-minimum-character-types="{{ policy.minimum_character_types }}"
+  >
+    <section class="checker-card" aria-labelledby="page-title">
+      <header class="page-header">
+        <p class="eyebrow">A little more peace of mind</p>
+        <h1 id="page-title">Password Strength Checker</h1>
+        <p class="intro">Check how your password holds up and get practical tips to make it stronger.</p>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="{{ url_for('about') }}">About</a>
+          <a href="{{ url_for('history') }}">History</a>
+          <a href="{{ url_for('settings') }}">Settings</a>
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        </nav>
+        <div class="preferences">
+          <label for="language-select" data-i18n="languageLabel">Language</label>
+          <select id="language-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+          </select>
+          <button class="theme-button" id="toggle-theme" type="button" aria-pressed="false" data-i18n="darkMode">Dark mode</button>
+        </div>
+      </header>
+
+      <div class="password-form">
+        <label for="password" data-i18n="passwordLabel">Your password</label>
+        <div class="password-control">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Enter a password to check"
+            autocomplete="new-password"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-describedby="privacy-note"
+          >
+          <button
+            class="visibility-button"
+            id="toggle-visibility"
+            type="button"
+            aria-controls="password"
+            aria-pressed="false"
+          >Show</button>
+        </div>
+        <p class="privacy-note" id="privacy-note" data-i18n="privacyNote">Your password stays in this browser. Selecting Analyze saves only its score and strength to anonymous history.</p>
+        <button
+          class="analyze-button"
+          id="analyze-password"
+          type="button"
+          data-analysis-endpoint="{{ url_for('analyze') }}"
+          data-i18n="analyzeButton"
+        >Analyze password</button>
+        <p class="history-save-status" id="history-save-status" aria-live="polite">Nothing is saved until you select Analyze password.</p>
+      </div>
+
+      <details class="generator-section">
+        <summary data-i18n="generatorTitle">Password generator</summary>
+        <label for="generator-length" data-i18n="generatorLength">Length</label>
+        <div class="range-control">
+          <input
+            id="generator-length"
+            type="range"
+            min="{{ policy.minimum_length }}"
+            max="{{ policy.maximum_length }}"
+            value="{{ policy.target_length }}"
+          >
+          <output id="generator-length-output" for="generator-length">{{ policy.target_length }}</output>
+        </div>
+        <fieldset class="generator-options">
+          <legend data-i18n="generatorTypes">Include character types</legend>
+          <label><input id="generator-uppercase" type="checkbox" checked> <span data-i18n="uppercase">Uppercase</span></label>
+          <label><input id="generator-lowercase" type="checkbox" checked> <span data-i18n="lowercase">Lowercase</span></label>
+          <label><input id="generator-numbers" type="checkbox" checked> <span data-i18n="numbers">Numbers</span></label>
+          <label><input id="generator-symbols" type="checkbox" checked> <span data-i18n="symbols">Symbols</span></label>
+        </fieldset>
+        <button class="secondary-button" id="generate-password" type="button" data-i18n="generateButton">Generate password</button>
+        <p class="history-save-status" id="generator-status" aria-live="polite"></p>
+        <p class="privacy-note" data-i18n="generatorPrivacy">Generation uses the browser's cryptographic random-number generator.</p>
+      </details>
+
+      <section class="breach-section" aria-labelledby="breach-heading">
+        <h2 id="breach-heading" data-i18n="breachTitle">Breached-password check</h2>
+        <p data-i18n="breachExplanation">Optional: checks the password against Pwned Passwords. Only a 5-character SHA-1 prefix is sent to Have I Been Pwned; the password stays in your browser.</p>
+        <button class="secondary-button" id="check-breach" type="button" data-i18n="breachButton">Check for known breaches</button>
+        <p class="breach-status" id="breach-status" aria-live="polite" data-i18n="breachNotChecked">Not checked. This makes an external request only when you choose it.</p>
+      </section>
+
+      <section class="result-section" aria-labelledby="strength-heading">
+        <div class="section-heading">
+          <h2 id="strength-heading" data-i18n="strengthHeading">Strength</h2>
+          <p class="strength-label" id="strength-label">Not analyzed</p>
+        </div>
+        <div
+          class="strength-meter"
+          id="strength-meter"
+          role="meter"
+          aria-label="Password strength"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-valuetext="Not analyzed"
+        >
+          <span class="meter-fill" id="meter-fill"></span>
+        </div>
+        <p class="result-message" id="result-message" aria-live="polite">Type to see a live, local estimate.</p>
+      </section>
+
+      <section class="analysis-section" aria-labelledby="analysis-heading">
+        <h2 id="analysis-heading" data-i18n="analysisHeading">Password analysis</h2>
+        <dl class="analysis-list">
+          <div class="analysis-row">
+            <div>
+              <dt>Length requirement</dt>
+              <dd class="check-detail" id="length-detail">Minimum 8 characters; maximum 128.</dd>
+            </div>
+            <dd class="check-status" id="length-status" data-state="pending">Waiting</dd>
+          </div>
+          <div class="analysis-row">
+            <div>
+              <dt>Common password check</dt>
+              <dd class="check-detail" id="common-detail">Uses a small local sample list.</dd>
+            </div>
+            <dd class="check-status" id="common-status" data-state="pending">Waiting</dd>
+          </div>
+          <div class="analysis-row">
+            <div>
+              <dt>Predictable patterns</dt>
+              <dd class="check-detail" id="pattern-detail">Sequences, repeats, and keyboard patterns.</dd>
+            </div>
+            <dd class="check-status" id="pattern-status" data-state="pending">Waiting</dd>
+          </div>
+          <div class="analysis-row">
+            <div>
+              <dt>Character diversity</dt>
+              <dd class="check-detail" id="diversity-detail">Uppercase, lowercase, numbers, and symbols.</dd>
+            </div>
+            <dd class="check-status" id="diversity-status" data-state="pending">Waiting</dd>
+          </div>
+          <div class="analysis-row">
+            <div>
+              <dt data-i18n="guessabilityHeading">zxcvbn guessability estimate</dt>
+              <dd class="check-detail" id="zxcvbn-detail">Runs locally using the selected language.</dd>
+            </div>
+            <dd class="check-status" id="zxcvbn-status" data-state="pending">Waiting</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="suggestions-section" aria-labelledby="suggestions-heading">
+        <h2 id="suggestions-heading" data-i18n="suggestionsHeading">Suggestions</h2>
+        <ul id="suggestions-list" aria-live="polite">
+          <li>Use a long, unique password or passphrase.</li>
+          <li>Avoid common passwords, personal details, and predictable patterns.</li>
+        </ul>
+      </section>
+
+      <p class="disclaimer" data-i18n="disclaimer">This local score and zxcvbn estimate are educational indicators, not a probability or guarantee of account security. Personal information is not checked unless supplied separately to the evaluator.</p>
+    </section>
+  </main>
+</body>
+</html>

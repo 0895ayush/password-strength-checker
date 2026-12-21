@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | Password Strength Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="checker-card" aria-labelledby="page-title">
+      <header class="page-header">
+        <p class="eyebrow">About this project</p>
+        <h1 id="page-title">A local educational checker</h1>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="{{ url_for('index') }}">Checker</a>
+          <a href="{{ url_for('history') }}">History</a>
+          <a href="{{ url_for('settings') }}">Settings</a>
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        </nav>
+      </header>
+      <p class="intro">The checker evaluates length, character variety, a small common-password list, and predictable patterns.</p>
+      <p>Analysis and the multilingual zxcvbn estimate happen locally in JavaScript. If you select Analyze, only the score and strength category are sent to Flask for anonymous history. The password itself is not sent or stored.</p>
+      <p>The generator uses browser cryptography. The optional breach lookup runs only when requested and sends Have I Been Pwned a five-character SHA-1 prefix, never the password or full hash.</p>
+      <p>The score is an educational indicator, not a probability or guarantee of account security. Personal information is not checked automatically.</p>
+    </section>
+  </main>
+</body>
+</html>

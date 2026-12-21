@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analysis History | Password Strength Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="checker-card" aria-labelledby="page-title">
+      <header class="page-header">
+        <p class="eyebrow">Anonymous metadata only</p>
+        <h1 id="page-title">Analysis history</h1>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="{{ url_for('index') }}">Checker</a>
+          <a href="{{ url_for('about') }}">About</a>
+          <a href="{{ url_for('settings') }}">Settings</a>
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        </nav>
+      </header>
+      <p class="intro">History stores only a timestamp, score, and strength category. Passwords and user identifiers are not stored. Entries are shared by users of this local app installation.</p>
+      {% if entries %}
+        <div class="history-list">
+          {% for entry in entries %}
+            <article class="history-entry">
+              <p><strong>{{ entry.strength }}</strong> · {{ entry.score }}/100</p>
+              <time datetime="{{ entry.created_at.isoformat() }}">{{ entry.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</time>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">No analysis history yet. Select Analyze on the checker to save score and strength metadata.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

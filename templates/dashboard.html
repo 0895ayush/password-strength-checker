@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Awareness Dashboard | Password Strength Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="checker-card" aria-labelledby="page-title">
+      <header class="page-header">
+        <p class="eyebrow">Aggregate anonymous statistics</p>
+        <h1 id="page-title">Security awareness dashboard</h1>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="{{ url_for('index') }}">Checker</a>
+          <a href="{{ url_for('about') }}">About</a>
+          <a href="{{ url_for('history') }}">History</a>
+          <a href="{{ url_for('settings') }}">Settings</a>
+        </nav>
+      </header>
+      <div class="dashboard-summary">
+        <article class="summary-card">
+          <span>Total saved analyses</span>
+          <strong>{{ total }}</strong>
+        </article>
+        <article class="summary-card">
+          <span>Average educational score</span>
+          <strong>{{ average_score if average_score is not none else "—" }}</strong>
+        </article>
+      </div>
+      <h2>Strength categories</h2>
+      <div class="dashboard-bars">
+        {% for rating in ratings %}
+          <div class="dashboard-rating">
+            <div class="dashboard-rating-label">
+              <span>{{ rating.label }}</span>
+              <span>{{ rating.count }}</span>
+            </div>
+            <div class="dashboard-track" role="meter" aria-label="{{ rating.label }} analyses" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ rating.count }}">
+              <span class="dashboard-bar dashboard-bar-{{ rating.label|lower }}" style="width: {{ rating.percentage }}%"></span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="disclaimer">Only shared score and strength metadata is used. No passwords, identities, or user-level trends are collected.</p>
+    </section>
+  </main>
+</body>
+</html>

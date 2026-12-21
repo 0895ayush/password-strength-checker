@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings | Password Strength Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="checker-card" aria-labelledby="page-title">
+      <header class="page-header">
+        <p class="eyebrow">Application configuration</p>
+        <h1 id="page-title">Settings</h1>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="{{ url_for('index') }}">Checker</a>
+          <a href="{{ url_for('about') }}">About</a>
+          <a href="{{ url_for('history') }}">History</a>
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        </nav>
+      </header>
+      {% if error %}
+        <p class="form-error" role="alert">{{ error }}</p>
+      {% endif %}
+      <form class="settings-form" method="post" action="{{ url_for('settings') }}">
+        <label for="minimum-length">Minimum password length</label>
+        <input id="minimum-length" name="minimum_length" type="number" min="8" max="64" required value="{{ policy.minimum_length }}">
+
+        <label for="target-length">Recommended target length</label>
+        <input id="target-length" name="target_length" type="number" min="8" max="64" required value="{{ policy.target_length }}">
+
+        <label for="maximum-length">Maximum accepted length</label>
+        <input id="maximum-length" name="maximum_length" type="number" min="8" max="128" required value="{{ policy.maximum_length }}">
+
+        <label for="minimum-character-types">Minimum character types for Strong</label>
+        <input id="minimum-character-types" name="minimum_character_types" type="number" min="1" max="4" required value="{{ policy.minimum_character_types }}">
+
+        <label class="checkbox-setting" for="history-enabled">
+          <input id="history-enabled" name="history_enabled" type="checkbox" {% if history_enabled %}checked{% endif %}>
+          Save anonymous score and strength history
+        </label>
+
+        <button class="analyze-button" type="submit">Save settings</button>
+      </form>
+      <p class="disclaimer">Only numeric policy values and the history toggle are saved here. Passwords are never stored as settings.</p>
+    </section>
+  </main>
+</body>
+</html>
