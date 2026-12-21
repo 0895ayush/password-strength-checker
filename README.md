@@ -1,7 +1,5 @@
 # Password Strength Checker
 
-Starter project structure for the password strength checker application.
-
 ## Setup
 
 Install Python 3.10 or later, Node.js/npm, and a modern browser. Create and
