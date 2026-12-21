@@ -73,13 +73,39 @@ strength assessment.
 ## Strength evaluation
 
 `analyzer/strength_evaluator.py` combines length, character diversity, the local
-common-password list, and predictable-pattern results. The beginner score is
-calculated from capped length points, character-class diversity, pattern
-penalties, and a common-password penalty. Weak covers common, shorter-than-8,
-or pattern-flagged passwords; Strong requires at least 15 characters, multiple
-character classes, no detected patterns or common-list match, and a score of at
-least 75. Other results are Medium. Passwords over the supported 128-character
-limit cannot receive Strong.
+common-password list, and predictable-pattern results. It calculates:
+
+```text
+length points       = min(length, 20) * 2
+diversity points    = 7.5 * number of present character classes
+pattern points      = max(0, 30 - 10 * number of detected patterns)
+penalties           = 60 for a common password, plus 60 for supplied personal information
+score               = round(clamp(0, 100, points - penalties))
+```
+
+The Python evaluator labels a password Weak if it is common, includes supplied
+personal information, is shorter than 8 characters, or has a detected pattern.
+Strong requires at least 15 characters, at least two character classes, no
+common/personal-information/pattern flag, a score of at least 75, and a length
+within the 128-character limit. Other results are Medium. Personal-information
+matching is skipped unless terms are explicitly passed to the evaluator.
+
+The live browser meter uses the zxcvbn score (0–4) as its main guessability
+signal, along with configured length and diversity policy, the local common
+password sample, and pattern detections. Its raw score is:
+
+```text
+16 * zxcvbn score + min(length, 20) + 3 * character classes
++ max(0, 10 - 10 * detected patterns) - 60 if common
+```
+
+That result is clamped to 0–100 and then kept within the displayed category
+ranges (Weak 0–39, Medium 40–74, Strong 75–100). The browser labels a password
+Weak for a common match, a configured length failure, excessive length, a
+detected pattern, or zxcvbn score below 2. Strong requires the configured target
+length and character diversity plus zxcvbn score 3 or 4. If the local zxcvbn
+bundle is unavailable, the UI says so and uses the basic local signals without
+claiming a Strong result.
 
 The 0–100 score and High/Moderate/Lower guessability labels are educational
 indicators, not probabilities or guarantees of resistance to an attack. The
@@ -173,9 +199,10 @@ does not infer or store personal details on its own.
 ## Flask and SQLite
 
 Run the local Flask app with `python app.py`. The routes are `/`, `/about`,
-`/history`, `/settings`, and the metadata-only `POST /analyze`. Live checks stay
-in the browser; selecting Analyze sends only the score and strength category
-for the anonymous history. The endpoint rejects all other payload fields.
+`/history`, `/settings`, `/dashboard`, and the metadata-only `POST /analyze`.
+Live checks stay in the browser; selecting Analyze sends only the score and
+strength category for the anonymous history. The endpoint rejects all other
+payload fields.
 
 SQLite is stored at `instance/database.db`. The `analysis_history` table contains
 only a timestamp, score, and strength category, with no user identifier, and is
