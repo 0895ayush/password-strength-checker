@@ -150,6 +150,9 @@ dictionaries, plus a light/dark theme toggle. These preferences are held only
 in the current page; neither preferences nor passwords are written to browser
 storage.
 
+The bundled estimator and dictionary data include third-party software and
+dataset notices; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 Browser extensions and an Android application remain future roadmap items; this
 project does not include extension or mobile scaffolding.
 
